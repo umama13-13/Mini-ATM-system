@@ -1,0 +1,109 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class MiniATM {
+    private static double balance = 1000.00;
+    private static final List<String> transactionHistory = new ArrayList<>();
+    private static final Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        transactionHistory.add("Initial balance: $1000.00");
+        System.out.println("Welcome to the Console-based Mini ATM!");
+
+        if (!login()) {
+            System.out.println("Too many failed attempts. Exiting...");
+            return;
+        }
+
+        int choice;
+        do {
+            showMenu();
+            choice = scanner.nextInt();
+            scanner.nextLine(); // Consume newline
+
+            switch (choice) {
+                case 1 -> checkBalance();
+                case 2 -> deposit();
+                case 3 -> withdraw();
+                case 4 -> showHistory();
+                case 5 -> System.out.println("Thank you for using Mini ATM. Goodbye!");
+                default -> System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 5);
+    }
+
+    private static boolean login() {
+        String correctUser = "admin";
+        String correctPass = "1234";
+        int attempts = 0;
+
+        while (attempts < 3) {
+            System.out.print("Enter username: ");
+            String user = scanner.nextLine();
+            System.out.print("Enter password: ");
+            String pass = scanner.nextLine();
+
+            if (user.equals(correctUser) && pass.equals(correctPass)) {
+                System.out.println("Login successful!\n");
+                return true;
+            } else {
+                System.out.println("Incorrect credentials. Try again.\n");
+                attempts++;
+            }
+        }
+        return false;
+    }
+
+    private static void showMenu() {
+        System.out.println("\n--- ATM Menu ---");
+        System.out.println("1. Check Balance");
+        System.out.println("2. Deposit");
+        System.out.println("3. Withdraw");
+        System.out.println("4. Transaction History");
+        System.out.println("5. Exit");
+        System.out.print("Choose an option: ");
+    }
+
+    private static void checkBalance() {
+        System.out.printf("Current Balance: $%.2f\n", balance);
+    }
+
+    private static void deposit() {
+        System.out.print("Enter amount to deposit: $");
+        double amount = scanner.nextDouble();
+        scanner.nextLine(); // consume newline
+
+        if (amount <= 0) {
+            System.out.println("Deposit must be greater than 0.");
+        } else {
+            balance += amount;
+            System.out.printf("Deposited: $%.2f\n", amount);
+            transactionHistory.add("Deposited: $" + String.format("%.2f", amount));
+        }
+    }
+
+    private static void withdraw() {
+        System.out.print("Enter amount to withdraw: $");
+        double amount = scanner.nextDouble();
+        scanner.nextLine(); // consume newline
+
+        if (amount <= 0) {
+            System.out.println("Amount must be greater than 0.");
+        } else if (amount > balance) {
+            System.out.println("Insufficient balance.");
+            transactionHistory.add("Failed withdrawal attempt: $" + String.format("%.2f", amount));
+        } else {
+            balance -= amount;
+            System.out.printf("Withdrew: $%.2f\n", amount);
+            transactionHistory.add("Withdrew: $" + String.format("%.2f", amount));
+        }
+    }
+
+    private static void showHistory() {
+        System.out.println("\n--- Transaction History ---");
+        for (String record : transactionHistory) {
+            System.out.println(record);
+        }
+    }
+}
